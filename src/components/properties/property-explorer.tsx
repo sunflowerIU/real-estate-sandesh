@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { formatLocalizedNumber } from "@/lib/format";
 import { getLocalizedProperty, localizePlace } from "@/lib/property-localization";
+import { propertyTypeLabel } from "@/types/property";
 import type { AreaSystem, Property, PropertyType } from "@/types/property";
 
 const PAGE_SIZE = 6;
@@ -36,9 +37,11 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedType = searchParams.get("type");
-  const type: "all" | PropertyType = requestedType === "house" || requestedType === "land" ? requestedType : "all";
+  const propertyTypes: PropertyType[] = ["house", "apartment", "land", "commercial", "other"];
+  const type: "all" | PropertyType = propertyTypes.includes(requestedType as PropertyType) ? requestedType as PropertyType : "all";
+  const availableTypes = propertyTypes.filter((item) => properties.some((property) => property.type === item));
   const [locality, setLocality] = useState("all");
-  const [maxPrice, setMaxPrice] = useState(1_000_000_000);
+  const [maxPrice, setMaxPrice] = useState(Number.MAX_SAFE_INTEGER);
   const [areaSystem, setAreaSystem] = useState<"all" | AreaSystem>("all");
   const [query, setQuery] = useState("");
   const requestedPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
@@ -56,24 +59,24 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
         return {
           value: localized.title,
           label: localized.title,
-          description: `${property.type === "house" ? copy.house : copy.land} · ${localizePlace(property.location.locality, language)}`,
+          description: `${propertyTypeLabel(property.type, language)} · ${localizePlace(property.location.locality, language)}`,
           kind: "property" as const,
         };
       }),
     ],
-    [copy.house, copy.land, language, localities, properties],
+    [language, localities, properties],
   );
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     return properties.filter((property) => {
       const localized = getLocalizedProperty(property, language);
-      const haystack = `${property.title} ${localized.title} ${property.location.locality} ${localizePlace(property.location.locality, "ne")} ${property.location.municipality} ${property.location.district}`.toLowerCase();
+      const haystack = `${property.code ?? ""} ${property.title} ${localized.title} ${property.description} ${property.location.locality} ${localizePlace(property.location.locality, "ne")} ${property.location.municipality} ${property.location.district}`.toLowerCase();
       return (
         (type === "all" || property.type === type) &&
         (locality === "all" || property.location.locality === locality) &&
         (areaSystem === "all" || property.area.system === areaSystem) &&
-        property.priceNpr <= maxPrice &&
+        (property.priceNpr === null || property.priceNpr <= maxPrice) &&
         (!term || haystack.includes(term))
       );
     });
@@ -89,7 +92,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
   const resetFilters = useCallback(() => {
     router.replace(buildPropertiesUrl("all"), { scroll: false });
     setLocality("all");
-    setMaxPrice(1_000_000_000);
+    setMaxPrice(Number.MAX_SAFE_INTEGER);
     setAreaSystem("all");
     setQuery("");
   }, [router, setAreaSystem, setLocality, setMaxPrice, setQuery]);
@@ -146,7 +149,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
               <span>{copy.prompt}</span>
             </div>
             <div className="property-tabs" role="tablist" aria-label={copy.typeLabel}>
-              {(["all", "house", "land"] as const).map((value) => (
+              {(["all", ...availableTypes] as Array<"all" | PropertyType>).map((value) => (
                 <button
                   key={value}
                   role="tab"
@@ -154,7 +157,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
                   className={type === value ? "active" : ""}
                   onClick={() => selectPropertyType(value)}
                 >
-                  {value === "all" ? copy.allProperties : value === "house" ? copy.house : copy.land}
+                  {value === "all" ? copy.allProperties : propertyTypeLabel(value, language)}
                 </button>
               ))}
             </div>
@@ -184,11 +187,12 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
             </Select>
             <Select value={areaSystem} onValueChange={(value) => { setAreaSystem((value ?? "all") as "all" | AreaSystem); resetPagination(); }}>
               <SelectTrigger className="filter-select">
-                <span>{areaSystem === "all" ? copy.anyMeasurement : copy.hillMeasurement}</span>
+                <span>{areaSystem === "all" ? copy.anyMeasurement : areaSystem === "hill" ? copy.hillMeasurement : language === "ne" ? "बिघा / कठ्ठा" : "Bigha / Kattha"}</span>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{copy.anyMeasurement}</SelectItem>
                 <SelectItem value="hill">{copy.hillMeasurement}</SelectItem>
+                <SelectItem value="terai">{language === "ne" ? "बिघा / कठ्ठा" : "Bigha / Kattha"}</SelectItem>
               </SelectContent>
             </Select>
             <Button variant="outline" className="reset-button" onClick={resetFilters}><X /> {copy.reset}</Button>

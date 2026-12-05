@@ -25,12 +25,13 @@ export const siteConfig = {
     "Verified houses and land for sale across Kathmandu, with local area units and human guidance.",
   url: resolveSiteUrl(),
   salesEmail:
-    process.env.NEXT_PUBLIC_SALES_EMAIL ?? "property@gharjagga.example.com",
-  phone: "+977 980-000-0000",
+    process.env.NEXT_PUBLIC_SALES_EMAIL ?? "",
+  phone: "",
   nav: [
     { key: "buy", href: "/#properties" },
     { key: "houses", href: "/?type=house#property-filters" },
     { key: "land", href: "/?type=land#property-filters" },
     { key: "sell", href: "/#sell" },
+    { key: "contact", href: "/#contact" },
   ],
 } as const;

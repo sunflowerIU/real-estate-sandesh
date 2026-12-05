@@ -6,6 +6,9 @@ import { ChevronLeft, ChevronRight, ImageIcon, Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import type { PropertyMedia } from "@/types/property";
+import { useLanguage } from "@/components/providers/language-provider";
+import { formatLocalizedNumber } from "@/lib/format";
+import { canOptimizePropertyImage, imageKitPropertyLoader, isImageKitPropertyImage } from "@/lib/property-image";
 
 interface PropertyMediaCarouselProps {
   media: PropertyMedia[];
@@ -14,10 +17,16 @@ interface PropertyMediaCarouselProps {
 }
 
 export function PropertyMediaCarousel({ media, title, copy }: PropertyMediaCarouselProps) {
+  const { language } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const hasMultiple = media.length > 1;
   const activeMedia = media[activeIndex] ?? media[0];
+  const activeSrc = failedImages.has(activeMedia.src) ? "/property-placeholder.svg" : activeMedia.src;
+  const markFailed = (src: string) => {
+    setFailedImages((current) => current.has(src) ? current : new Set(current).add(src));
+  };
 
   const showPrevious = useCallback(() => {
     setDirection(-1);
@@ -58,24 +67,29 @@ export function PropertyMediaCarousel({ media, title, copy }: PropertyMediaCarou
             }}
           >
             {activeMedia.type === "video" ? (
-              <video controls preload="metadata" poster={activeMedia.poster} aria-label={activeMedia.alt ?? `${title} video`}>
+              <video controls preload="none" poster={activeMedia.poster} aria-label={activeMedia.alt ?? `${title} video`}>
                 <source src={activeMedia.src} />
                 Your browser does not support this property video.
               </video>
             ) : (
               <Image
-                src={activeMedia.src}
+                src={activeSrc}
                 alt={activeMedia.alt ?? title}
                 fill
-                priority={activeIndex === 0}
-                sizes="(max-width: 900px) 100vw, 65vw"
+                quality={70}
+                loading="eager"
+                fetchPriority={activeIndex === 0 ? "high" : "auto"}
+                sizes="(max-width: 900px) 100vw, 720px"
+                loader={isImageKitPropertyImage(activeSrc) ? imageKitPropertyLoader : undefined}
+                unoptimized={!canOptimizePropertyImage(activeSrc)}
+                onError={() => markFailed(activeMedia.src)}
                 draggable={false}
               />
             )}
           </motion.div>
         </AnimatePresence>
 
-        <span className="media-counter">{activeIndex + 1} / {media.length}</span>
+        <span className="media-counter">{formatLocalizedNumber(activeIndex + 1, language)} / {formatLocalizedNumber(media.length, language)}</span>
         {hasMultiple && <span className="swipe-hint">{copy.swipe}</span>}
         {hasMultiple && (
           <div className="carousel-controls">
@@ -99,9 +113,29 @@ export function PropertyMediaCarousel({ media, title, copy }: PropertyMediaCarou
               aria-current={activeIndex === index ? "true" : undefined}
             >
               {item.type === "image" ? (
-                <Image src={item.src} alt="" fill sizes="90px" />
+                <Image
+                  src={failedImages.has(item.src) ? "/property-placeholder.svg" : item.src}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  quality={40}
+                  loading="lazy"
+                  loader={!failedImages.has(item.src) && isImageKitPropertyImage(item.src) ? imageKitPropertyLoader : undefined}
+                  unoptimized={!canOptimizePropertyImage(item.src)}
+                  onError={() => markFailed(item.src)}
+                />
               ) : item.poster ? (
-                <Image src={item.poster} alt="" fill sizes="90px" />
+                <Image
+                  src={failedImages.has(item.poster) ? "/property-placeholder.svg" : item.poster}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  quality={40}
+                  loading="lazy"
+                  loader={!failedImages.has(item.poster) && isImageKitPropertyImage(item.poster) ? imageKitPropertyLoader : undefined}
+                  unoptimized={!canOptimizePropertyImage(item.poster)}
+                  onError={() => markFailed(item.poster!)}
+                />
               ) : (
                 <span className="video-thumbnail"><Play aria-hidden="true" /></span>
               )}

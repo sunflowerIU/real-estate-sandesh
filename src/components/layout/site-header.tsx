@@ -6,6 +6,7 @@ import {
   BadgePlus,
   Building2,
   LandPlot,
+  Mail,
   Menu,
   Search,
 } from "lucide-react";
@@ -42,6 +43,11 @@ const mobileNav = [
     href: "/?type=land#property-filters",
     icon: LandPlot,
   },
+  {
+    key: "contact",
+    href: "/#contact",
+    icon: Mail,
+  },
 ] as const;
 
 export function SiteHeader() {
@@ -53,7 +59,7 @@ export function SiteHeader() {
       <div className="site-shell header-inner">
         <Brand />
         <nav className="desktop-nav" aria-label={copy.navigationLabel}>
-          {siteConfig.nav.map((item) =>
+          {siteConfig.nav.filter((item) => item.key !== "sell" || siteConfig.salesEmail).map((item) =>
             item.href === "/#sell" ? (
               <SellPropertyDialogTrigger
                 className="nav-dialog-trigger"
@@ -70,9 +76,9 @@ export function SiteHeader() {
           <LanguageSwitcher className="desktop-language-switcher" />
         </nav>
         <div className="header-actions">
-          <SellPropertyDialogTrigger className="button button-primary header-cta">
+          {siteConfig.salesEmail && <SellPropertyDialogTrigger className="button button-primary header-cta">
             {copy.listProperty}
-          </SellPropertyDialogTrigger>
+          </SellPropertyDialogTrigger>}
           <Sheet>
             <SheetTrigger
               render={
@@ -120,7 +126,7 @@ export function SiteHeader() {
                   </SheetClose>
                 ))}
               </nav>
-              <div className="mobile-sheet-footer">
+              {siteConfig.salesEmail && <div className="mobile-sheet-footer">
                 <p>{copy.sellPrompt}</p>
                 <SheetClose
                   render={
@@ -131,7 +137,7 @@ export function SiteHeader() {
                 >
                   <BadgePlus aria-hidden="true" /> {copy.listProperty}
                 </SheetClose>
-              </div>
+              </div>}
             </SheetContent>
           </Sheet>
         </div>

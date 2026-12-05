@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PropertyDetail } from "@/components/properties/property-detail";
-import { getProperties, getPropertyBySlug } from "@/lib/properties";
-
-export function generateStaticParams() {
-  return getProperties().map((property) => ({ slug: property.slug }));
-}
+import { getPropertyBySlug } from "@/lib/properties";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/properties/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const property = getPropertyBySlug(slug);
+  const property = await getPropertyBySlug(slug);
   if (!property) return {};
   return {
     title: property.title,
@@ -36,7 +32,7 @@ export default async function PropertyPage({
   params,
 }: PageProps<"/properties/[slug]">) {
   const { slug } = await params;
-  const property = getPropertyBySlug(slug);
+  const property = await getPropertyBySlug(slug);
   if (!property) notFound();
   const listingData = {
     "@context": "https://schema.org",
@@ -48,7 +44,7 @@ export default async function PropertyPage({
     datePosted: property.postedAt,
     offers: {
       "@type": "Offer",
-      price: property.priceNpr,
+      ...(property.priceNpr !== null ? { price: property.priceNpr } : {}),
       priceCurrency: "NPR",
     },
   };

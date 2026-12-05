@@ -28,8 +28,9 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = "Close",
   ...props
-}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean }) {
+}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean; closeLabel?: string }) {
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -50,7 +51,7 @@ function DialogContent({
             }
           >
             <XIcon aria-hidden="true" />
-            <span className="sr-only">बन्द गर्नुहोस् / Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

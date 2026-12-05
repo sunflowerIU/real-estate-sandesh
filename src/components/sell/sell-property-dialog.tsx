@@ -36,7 +36,7 @@ export function SellPropertyDialogProvider({ children }: { children: ReactNode }
     <SellDialogContext.Provider value={contextValue}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sell-dialog">
+        <DialogContent className="sell-dialog" closeLabel={copy.close}>
           <div className="sell-dialog-heading">
             <span className="sell-dialog-icon" aria-hidden="true">
               <Home />

@@ -1,4 +1,11 @@
-export type PropertyType = "house" | "land";
+export type PropertyType = "house" | "land" | "apartment" | "commercial" | "other";
+export function propertyTypeLabel(type: PropertyType, language: "en" | "ne" = "en") {
+  const labels = language === "ne"
+    ? { house: "घर", apartment: "अपार्टमेन्ट", land: "जग्गा", commercial: "व्यावसायिक", other: "अन्य सम्पत्ति" }
+    : { house: "House", apartment: "Apartment", land: "Land", commercial: "Commercial", other: "Other property" };
+  return labels[type];
+}
+
 export type AreaSystem = "hill" | "terai";
 
 export interface PropertyArea {
@@ -37,12 +44,13 @@ export interface PropertyTranslation {
 
 export interface Property {
   id: string;
+  code?: string | null;
   slug: string;
   type: PropertyType;
   title: string;
   excerpt: string;
   description: string;
-  priceNpr: number;
+  priceNpr: number | null;
   priceLabel: string;
   negotiable: boolean;
   location: PropertyLocation;
@@ -53,8 +61,8 @@ export interface Property {
   verified: boolean;
   postedAt: string;
   roadAccessFt: number;
-  roadType: "blacktopped" | "gravel" | "concrete";
-  facing: "east" | "west" | "north" | "south" | "north-east" | "south-east";
+  roadType?: "blacktopped" | "gravel" | "concrete";
+  facing?: "east" | "west" | "north" | "south" | "north-east" | "south-east" | "north-west" | "south-west";
   bedrooms?: number;
   bathrooms?: number;
   floors?: number;

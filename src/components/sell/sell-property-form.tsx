@@ -18,6 +18,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site";
 import { useLanguage, useSiteCopy } from "@/components/providers/language-provider";
+import { useTenantSite } from "@/components/providers/tenant-site-provider";
 
 const createSellSchema = (errors: { name: string; phone: string; email: string; location: string; area: string; price: string; details: string }) => z.object({
   name: z
@@ -47,6 +48,7 @@ type SellFormValues = z.infer<ReturnType<typeof createSellSchema>>;
 export function SellPropertyForm() {
   const { language } = useLanguage();
   const copy = useSiteCopy().form;
+  const website = useTenantSite();
   const sellSchema = useMemo(() => createSellSchema(copy.errors), [copy.errors]);
   const [sent, setSent] = useState(false);
   const {
@@ -65,8 +67,8 @@ export function SellPropertyForm() {
     const propertyType = values.propertyType === "house" ? copy.house : copy.land;
     const subject = language === "ne" ? `सम्पत्ति सूची अनुरोध — ${propertyType}, ${values.location}` : `Property listing request — ${propertyType}, ${values.location}`;
     const fields = language === "ne"
-      ? ["नमस्कार GharJagga टोली,", "", "म मेरो सम्पत्ति सूचीबद्ध गर्न चाहन्छु।", "", `नाम: ${values.name}`, `फोन: ${values.phone}`, `इमेल: ${values.email}`, `सम्पत्तिको प्रकार: ${propertyType}`, `ठेगाना: ${values.location}`, `क्षेत्रफल: ${values.area}`, `अपेक्षित मूल्य: ${values.expectedPrice}`, "", "विवरण:", values.details]
-      : ["Hello GharJagga team,", "", "I would like to list my property.", "", `Name: ${values.name}`, `Phone: ${values.phone}`, `Email: ${values.email}`, `Property type: ${propertyType}`, `Location: ${values.location}`, `Area: ${values.area}`, `Expected price: ${values.expectedPrice}`, "", "Details:", values.details];
+      ? [ `नमस्कार ${website.siteName || "Real Estate"} टोली,`, "", "म मेरो सम्पत्ति सूचीबद्ध गर्न चाहन्छु।", "", `नाम: ${values.name}`, `फोन: ${values.phone}`, `इमेल: ${values.email}`, `सम्पत्तिको प्रकार: ${propertyType}`, `ठेगाना: ${values.location}`, `क्षेत्रफल: ${values.area}`, `अपेक्षित मूल्य: ${values.expectedPrice}`, "", "विवरण:", values.details]
+      : [ `Hello ${website.siteName || "Real Estate"} team,`, "", "I would like to list my property.", "", `Name: ${values.name}`, `Phone: ${values.phone}`, `Email: ${values.email}`, `Property type: ${propertyType}`, `Location: ${values.location}`, `Area: ${values.area}`, `Expected price: ${values.expectedPrice}`, "", "Details:", values.details];
     const body = fields.join("\n");
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(siteConfig.salesEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.open(gmailUrl, "_blank", "noopener,noreferrer");
