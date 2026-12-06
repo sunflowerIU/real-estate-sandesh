@@ -90,11 +90,11 @@ async function tenantQuery() {
   return new URLSearchParams({ domain: host });
 }
 
-async function api<T>(path: string, query: URLSearchParams, revalidate?: number): Promise<T | null> {
+async function api<T>(path: string, query: URLSearchParams): Promise<T | null> {
   const response = await fetch(
     `${apiBase}/api/v1/public/tenant-website${path}?${query}`,
     {
-      ...(revalidate === undefined ? { cache: "no-store" as const } : { next: { revalidate } }),
+      cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     },
   );
@@ -105,7 +105,7 @@ async function api<T>(path: string, query: URLSearchParams, revalidate?: number)
 }
 
 export async function getPublicWebsite() {
-  return api<PublicWebsite>("", await tenantQuery(), 300);
+  return api<PublicWebsite>("", await tenantQuery());
 }
 
 export async function getCurrentOrigin() {
@@ -184,14 +184,14 @@ function mapProperty(item: PublicProperty): Property {
   };
 }
 
-export async function getProperties(): Promise<Property[]> {
+export async function getProperties(): Promise<Property[] | null> {
   const query = await tenantQuery();
   query.set("pageSize", "100");
   const first = await api<{
     items: PublicProperty[];
     pagination: { totalPages: number };
   }>("/properties", query);
-  if (!first) return [];
+  if (!first) return null;
   const pages = await Promise.all(
     Array.from(
       { length: Math.max(0, first.pagination.totalPages - 1) },
@@ -202,6 +202,7 @@ export async function getProperties(): Promise<Property[]> {
       },
     ),
   );
+  if (pages.some((page) => page === null)) return null;
   return [...first.items, ...pages.flatMap((page) => page?.items ?? [])].map(
     mapProperty,
   );

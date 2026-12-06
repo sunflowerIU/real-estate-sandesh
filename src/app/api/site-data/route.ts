@@ -2,12 +2,19 @@ import { getProperties, getPublicWebsite } from "@/lib/properties";
 
 export async function GET() {
   try {
-    const [website, properties] = await Promise.all([
-      getPublicWebsite(),
-      getProperties(),
-    ]);
+    const website = await getPublicWebsite();
     if (!website) {
-      return Response.json({ error: "Website not found." }, { status: 404 });
+      return Response.json(
+        { error: "Website not found." },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    const properties = await getProperties();
+    if (!properties) {
+      return Response.json(
+        { error: "Website not found." },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
     }
     return Response.json(
       { website, properties },

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { PropertyExplorer } from "@/components/properties/property-explorer";
 import { Hero } from "@/components/sections/hero";
 import { UnitGuide } from "@/components/sections/unit-guide";
@@ -7,12 +8,14 @@ import { getProperties, getPublicWebsite } from "@/lib/properties";
 
 export default async function HomePage() {
   const website = await getPublicWebsite();
+  if (!website) notFound();
   const properties = await getProperties();
+  if (!properties) notFound();
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
-    name: website?.siteName || "Real Estate",
+    name: website.siteName || "Real Estate",
     areaServed: { "@type": "Country", name: "Nepal" },
     description: "Published property listings.",
   };

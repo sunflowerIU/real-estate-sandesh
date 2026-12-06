@@ -5,7 +5,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const website = await getPublicWebsite();
   if (!website) return [];
   const origin = await getCurrentOrigin();
-  const listings = (await getProperties()).map((property) => ({
+  const properties = await getProperties();
+  if (!properties) return [];
+  const listings = properties.map((property) => ({
     url: `${origin}/properties/${property.slug}`,
     lastModified: new Date(property.postedAt),
     changeFrequency: "weekly" as const,
