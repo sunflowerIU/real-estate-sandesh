@@ -1,3 +1,5 @@
+export const PROPERTY_PLACEHOLDER_SRC = "/api/property-placeholder.svg";
+
 export function isImageKitPropertyImage(src: string) {
   try {
     const url = new URL(src);

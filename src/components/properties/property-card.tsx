@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLanguage, useSiteCopy } from "@/components/providers/language-provider";
 import { formatLocalizedNumber, formatPropertyPrice } from "@/lib/format";
 import { getLocalizedProperty, localizeArea, localizePlace } from "@/lib/property-localization";
-import { canOptimizePropertyImage, imageKitPropertyLoader, isImageKitPropertyImage } from "@/lib/property-image";
+import { PROPERTY_PLACEHOLDER_SRC, canOptimizePropertyImage, imageKitPropertyLoader, isImageKitPropertyImage } from "@/lib/property-image";
 import { propertyTypeLabel } from "@/types/property";
 import type { Property } from "@/types/property";
 
@@ -21,7 +21,7 @@ function PropertyCardComponent({ property }: PropertyCardProps) {
   const { language } = useLanguage();
   const copy = useSiteCopy().card;
   const localized = getLocalizedProperty(property, language);
-  const imageSrc = imageFailed ? "/property-placeholder.svg" : property.image;
+  const imageSrc = imageFailed ? PROPERTY_PLACEHOLDER_SRC : property.image;
   return (
     <article className="property-card">
       <Link className="property-card-link" href={`/properties/${property.slug}`} aria-label={`${localized.title} ${copy.view}`}>

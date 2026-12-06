@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { PropertyMedia } from "@/types/property";
 import { useLanguage } from "@/components/providers/language-provider";
 import { formatLocalizedNumber } from "@/lib/format";
-import { canOptimizePropertyImage, imageKitPropertyLoader, isImageKitPropertyImage } from "@/lib/property-image";
+import { PROPERTY_PLACEHOLDER_SRC, canOptimizePropertyImage, imageKitPropertyLoader, isImageKitPropertyImage } from "@/lib/property-image";
 
 interface PropertyMediaCarouselProps {
   media: PropertyMedia[];
@@ -23,7 +23,7 @@ export function PropertyMediaCarousel({ media, title, copy }: PropertyMediaCarou
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const hasMultiple = media.length > 1;
   const activeMedia = media[activeIndex] ?? media[0];
-  const activeSrc = failedImages.has(activeMedia.src) ? "/property-placeholder.svg" : activeMedia.src;
+  const activeSrc = failedImages.has(activeMedia.src) ? PROPERTY_PLACEHOLDER_SRC : activeMedia.src;
   const markFailed = (src: string) => {
     setFailedImages((current) => current.has(src) ? current : new Set(current).add(src));
   };
@@ -114,7 +114,7 @@ export function PropertyMediaCarousel({ media, title, copy }: PropertyMediaCarou
             >
               {item.type === "image" ? (
                 <Image
-                  src={failedImages.has(item.src) ? "/property-placeholder.svg" : item.src}
+                  src={failedImages.has(item.src) ? PROPERTY_PLACEHOLDER_SRC : item.src}
                   alt=""
                   fill
                   sizes="80px"
@@ -126,7 +126,7 @@ export function PropertyMediaCarousel({ media, title, copy }: PropertyMediaCarou
                 />
               ) : item.poster ? (
                 <Image
-                  src={failedImages.has(item.poster) ? "/property-placeholder.svg" : item.poster}
+                  src={failedImages.has(item.poster) ? PROPERTY_PLACEHOLDER_SRC : item.poster}
                   alt=""
                   fill
                   sizes="80px"

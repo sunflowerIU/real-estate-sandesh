@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { DM_Sans, Lora, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
@@ -10,6 +9,7 @@ import { LanguageProvider } from "@/components/providers/language-provider";
 import { TenantSiteProvider } from "@/components/providers/tenant-site-provider";
 import { SellPropertyDialogProvider } from "@/components/sell/sell-property-dialog";
 import { getCurrentOrigin, getPublicWebsite } from "@/lib/properties";
+import { getTenantTheme } from "@/lib/theme";
 import "./globals.css";
 
 const sans = DM_Sans({ variable: "--font-sans-custom", subsets: ["latin"], display: "swap" });
@@ -31,17 +31,21 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#153b2f", colorScheme: "light" };
+export async function generateViewport(): Promise<Viewport> {
+  const website = await getPublicWebsite();
+  return { themeColor: getTenantTheme(website?.primaryColor)?.primary ?? "#153b2f", colorScheme: "light" };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const website = await getPublicWebsite();
   if (!website) notFound();
+  const theme = getTenantTheme(website.primaryColor);
   return (
     <html lang="ne-NP" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${nepaliSans.variable} ${nepaliSerif.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("gharjagga-entry-door-seen-v4")==="true"||matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("entry-door-seen")}}catch(e){}` }} />
       </head>
-      <body suppressHydrationWarning style={website.primaryColor ? { "--forest": website.primaryColor } as CSSProperties : undefined}>
+      <body suppressHydrationWarning style={theme?.style}>
         <EntryDoor />
         <TenantSiteProvider website={website}>
           <LanguageProvider>

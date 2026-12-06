@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import type { Property, PropertyType } from "@/types/property";
+import { PROPERTY_PLACEHOLDER_SRC } from "@/lib/property-image";
 
 export type PublicWebsite = {
   domain: string | null;
@@ -7,6 +8,14 @@ export type PublicWebsite = {
   siteName: string | null;
   logoUrl: string | null;
   primaryColor: string | null;
+  facebookUrl: string | null;
+  tiktokUrl: string | null;
+  instagramUrl: string | null;
+  youtubeUrl: string | null;
+  xUrl: string | null;
+  whatsappUrl: string | null;
+  footerText: string | null;
+  phoneNumbers: string[] | null;
 };
 
 type PublicImage = { url: string; position: number; isCover: boolean };
@@ -51,9 +60,12 @@ const units: Record<string, string> = {
 };
 
 async function tenantQuery() {
-  const host = ((await headers()).get("host") ?? "")
+  const requestHost = ((await headers()).get("host") ?? "")
     .split(":")[0]
     .toLowerCase();
+  const host = requestHost.startsWith("www.")
+    ? requestHost.slice(4)
+    : requestHost;
   if (host.endsWith(".localhost")) {
     return new URLSearchParams({
       subdomain: host.slice(0, -".localhost".length),
@@ -78,11 +90,11 @@ async function tenantQuery() {
   return new URLSearchParams({ domain: host });
 }
 
-async function api<T>(path: string, query: URLSearchParams): Promise<T | null> {
+async function api<T>(path: string, query: URLSearchParams, revalidate?: number): Promise<T | null> {
   const response = await fetch(
     `${apiBase}/api/v1/public/tenant-website${path}?${query}`,
     {
-      cache: "no-store",
+      ...(revalidate === undefined ? { cache: "no-store" as const } : { next: { revalidate } }),
       signal: AbortSignal.timeout(10_000),
     },
   );
@@ -93,17 +105,18 @@ async function api<T>(path: string, query: URLSearchParams): Promise<T | null> {
 }
 
 export async function getPublicWebsite() {
-  return api<PublicWebsite>("", await tenantQuery());
+  return api<PublicWebsite>("", await tenantQuery(), 300);
 }
 
 export async function getCurrentOrigin() {
   const requestHeaders = await headers();
   const host = requestHeaders.get("host") ?? "localhost:3000";
+  const canonicalHost = host.startsWith("www.") ? host.slice(4) : host;
   const protocol =
     host.startsWith("localhost") || host.startsWith("127.0.0.1")
       ? "http"
       : "https";
-  return `${protocol}://${host}`;
+  return `${protocol}://${canonicalHost}`;
 }
 
 function mapProperty(item: PublicProperty): Property {
@@ -116,7 +129,7 @@ function mapProperty(item: PublicProperty): Property {
   const image =
     images.find((entry) => entry.isCover)?.url ??
     images[0]?.url ??
-    "/property-placeholder.svg";
+    PROPERTY_PLACEHOLDER_SRC;
   const numericPrice = item.priceNpr === null ? null : Number(item.priceNpr);
   return {
     id: item.id,
