@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, ListFilter, MapPinned, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { PropertyCard } from "@/components/properties/property-card";
@@ -30,7 +30,25 @@ function buildPropertiesUrl(type: "all" | PropertyType, page = 1, includeAnchor 
   return `${queryString ? `/?${queryString}` : "/"}${includeAnchor ? "#properties" : ""}`;
 }
 
-export function PropertyExplorer({ properties, localities }: { properties: Property[]; localities: string[] }) {
+export function PropertyExplorer({ properties }: { properties: Property[] }) {
+  const [currentProperties, setCurrentProperties] = useState(properties);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/site-data", { signal: controller.signal, cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Site data request failed (${response.status})`);
+        return response.json() as Promise<{ properties: Property[] }>;
+      })
+      .then((data) => setCurrentProperties(data.properties))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("Unable to refresh site data", error);
+      });
+    return () => controller.abort();
+  }, []);
+  const currentLocalities = useMemo(
+    () => [...new Set(currentProperties.map((property) => property.location.locality).filter(Boolean))].sort(),
+    [currentProperties],
+  );
   const { language } = useLanguage();
   const copy = useSiteCopy().explorer;
   const priceOptions = copy.priceOptions.map(([value, label]) => ({ value, label }));
@@ -39,7 +57,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
   const requestedType = searchParams.get("type");
   const propertyTypes: PropertyType[] = ["house", "apartment", "land", "commercial", "other"];
   const type: "all" | PropertyType = propertyTypes.includes(requestedType as PropertyType) ? requestedType as PropertyType : "all";
-  const availableTypes = propertyTypes.filter((item) => properties.some((property) => property.type === item));
+  const availableTypes = propertyTypes.filter((item) => currentProperties.some((property) => property.type === item));
   const [locality, setLocality] = useState("all");
   const [maxPrice, setMaxPrice] = useState(Number.MAX_SAFE_INTEGER);
   const [areaSystem, setAreaSystem] = useState<"all" | AreaSystem>("all");
@@ -48,13 +66,13 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
 
   const searchSuggestions = useMemo<PropertySearchSuggestion[]>(
     () => [
-      ...localities.map((item) => ({
+      ...currentLocalities.map((item) => ({
         value: item,
         label: localizePlace(item, language),
         description: `${localizePlace(item, language)} · ${localizePlace("Kathmandu", language)}`,
         kind: "location" as const,
       })),
-      ...properties.map((property) => {
+      ...currentProperties.map((property) => {
         const localized = getLocalizedProperty(property, language);
         return {
           value: localized.title,
@@ -64,12 +82,12 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
         };
       }),
     ],
-    [language, localities, properties],
+    [language, currentLocalities, currentProperties],
   );
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return properties.filter((property) => {
+    return currentProperties.filter((property) => {
       const localized = getLocalizedProperty(property, language);
       const haystack = `${property.code ?? ""} ${property.title} ${localized.title} ${property.description} ${property.location.locality} ${localizePlace(property.location.locality, "ne")} ${property.location.municipality} ${property.location.district}`.toLowerCase();
       return (
@@ -80,7 +98,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
         (!term || haystack.includes(term))
       );
     });
-  }, [areaSystem, language, locality, maxPrice, properties, query, type]);
+  }, [areaSystem, language, locality, maxPrice, currentProperties, query, type]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Number.isFinite(requestedPage) ? Math.min(Math.max(requestedPage, 1), pageCount) : 1;
@@ -138,7 +156,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
           </div>
           <div className="property-heading-note">
             <span><MapPinned aria-hidden="true" /></span>
-            <p><strong>{copy.areaSummary(formatLocalizedNumber(localities.length, language))}</strong> {copy.summary}</p>
+            <p><strong>{copy.areaSummary(formatLocalizedNumber(currentLocalities.length, language))}</strong> {copy.summary}</p>
           </div>
         </div>
 
@@ -176,7 +194,7 @@ export function PropertyExplorer({ properties, localities }: { properties: Prope
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{copy.allAreas}</SelectItem>
-                {localities.map((item) => <SelectItem key={item} value={item}>{localizePlace(item, language)}</SelectItem>)}
+                {currentLocalities.map((item) => <SelectItem key={item} value={item}>{localizePlace(item, language)}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={String(maxPrice)} onValueChange={(value) => { setMaxPrice(Number(value)); resetPagination(); }}>

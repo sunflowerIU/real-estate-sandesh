@@ -3,12 +3,11 @@ import { PropertyExplorer } from "@/components/properties/property-explorer";
 import { Hero } from "@/components/sections/hero";
 import { UnitGuide } from "@/components/sections/unit-guide";
 import { ContactSection } from "@/components/sections/contact-section";
-import { getLocalities, getProperties, getPublicWebsite } from "@/lib/properties";
+import { getProperties, getPublicWebsite } from "@/lib/properties";
 
 export default async function HomePage() {
   const website = await getPublicWebsite();
   const properties = await getProperties();
-  const localities = getLocalities(properties);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -23,7 +22,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <Hero />
       <Suspense fallback={<div className="property-loading" id="properties">सम्पत्ति लोड हुँदैछ…</div>}>
-        <PropertyExplorer properties={properties} localities={localities} />
+        <PropertyExplorer properties={properties} />
       </Suspense>
       <UnitGuide />
       <ContactSection />
