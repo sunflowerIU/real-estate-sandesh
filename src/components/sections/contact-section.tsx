@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUpRight, MessageSquareText } from "lucide-react";
 import { useSiteCopy } from "@/components/providers/language-provider";
 
-export function ContactSection() {
+export function ContactSection({ property }: { property?: { title: string; code: string | null; slug: string } }) {
   const copy = useSiteCopy().contact;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -48,7 +48,14 @@ export function ContactSection() {
       const response = await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim() }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          message: property
+            ? `Property: ${property.title}${property.code ? ` (${property.code})` : ""}\nURL: ${window.location.origin}/properties/${property.slug}\n\n${message.trim()}`
+            : message.trim(),
+        }),
       });
       if (!response.ok) throw new Error(copy.failure);
       setStatus("sent");
@@ -64,6 +71,7 @@ export function ContactSection() {
           <p className="eyebrow">{copy.eyebrow}</p>
           <h2 id="contact-title">{copy.title}</h2>
           <p>{copy.copy}</p>
+          {property && <p className="contact-property">{copy.aboutProperty}: <strong>{property.title}</strong>{property.code && ` (${property.code})`}</p>}
         </div>
         <form className="contact-card" id="contact-form" onSubmit={(event) => void submit(event)}>
           <div className="contact-card-top"><span>{copy.eyebrow}</span><ArrowUpRight aria-hidden="true" /></div>

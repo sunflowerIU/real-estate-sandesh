@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, ListFilter, MapPinned, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { PropertyCard } from "@/components/properties/property-card";
 import {
@@ -31,19 +31,13 @@ function buildPropertiesUrl(type: "all" | PropertyType, page = 1, includeAnchor 
 }
 
 export function PropertyExplorer({ properties }: { properties: Property[] }) {
-  const [currentProperties, setCurrentProperties] = useState(properties);
+  const currentProperties = properties;
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/site-data", { signal: controller.signal, cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Site data request failed (${response.status})`);
-        return response.json() as Promise<{ properties: Property[] }>;
-      })
-      .then((data) => setCurrentProperties(data.properties))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) console.error("Unable to refresh site data", error);
-      });
-    return () => controller.abort();
+    if (window.location.hash !== "#properties" && window.location.hash !== "#property-filters") return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
   const currentLocalities = useMemo(
     () => [...new Set(currentProperties.map((property) => property.location.locality).filter(Boolean))].sort(),
@@ -52,7 +46,6 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
   const { language } = useLanguage();
   const copy = useSiteCopy().explorer;
   const priceOptions = copy.priceOptions.map(([value, label]) => ({ value, label }));
-  const router = useRouter();
   const searchParams = useSearchParams();
   const requestedType = searchParams.get("type");
   const propertyTypes: PropertyType[] = ["house", "apartment", "land", "commercial", "other"];
@@ -108,20 +101,20 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
   );
 
   const resetFilters = useCallback(() => {
-    router.replace(buildPropertiesUrl("all"), { scroll: false });
+    window.history.replaceState(null, "", buildPropertiesUrl("all"));
     setLocality("all");
     setMaxPrice(Number.MAX_SAFE_INTEGER);
     setAreaSystem("all");
     setQuery("");
-  }, [router, setAreaSystem, setLocality, setMaxPrice, setQuery]);
+  }, [setAreaSystem, setLocality, setMaxPrice, setQuery]);
 
   const selectPropertyType = useCallback((value: "all" | PropertyType) => {
-    router.replace(buildPropertiesUrl(value), { scroll: false });
-  }, [router]);
+    window.history.replaceState(null, "", buildPropertiesUrl(value));
+  }, []);
 
   const resetPagination = useCallback(() => {
-    if (currentPage > 1) router.replace(buildPropertiesUrl(type), { scroll: false });
-  }, [currentPage, router, type]);
+    if (currentPage > 1) window.history.replaceState(null, "", buildPropertiesUrl(type));
+  }, [currentPage, type]);
 
   const updateQuery = useCallback((value: string) => {
     setQuery(value);
@@ -129,7 +122,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
   }, [resetPagination]);
 
   const goToPage = useCallback((nextPage: number) => {
-    router.replace(buildPropertiesUrl(type, nextPage, false), { scroll: false });
+    window.history.replaceState(null, "", buildPropertiesUrl(type, nextPage, false));
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         const propertySection = document.getElementById("properties");
@@ -144,7 +137,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
         });
       });
     });
-  }, [router, type]);
+  }, [type]);
 
   return (
     <section className="section property-section" id="properties" aria-labelledby="properties-title">

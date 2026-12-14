@@ -94,7 +94,7 @@ async function api<T>(path: string, query: URLSearchParams): Promise<T | null> {
   const response = await fetch(
     `${apiBase}/api/v1/public/tenant-website${path}?${query}`,
     {
-      cache: "no-store",
+      next: { revalidate: 60 },
       signal: AbortSignal.timeout(10_000),
     },
   );

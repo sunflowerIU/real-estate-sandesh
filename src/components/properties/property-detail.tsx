@@ -50,7 +50,7 @@ export function PropertyDetail({ property }: { property: Property }) {
             {property.bedrooms && <div><dt><BedDouble /> {copy.bedrooms}</dt><dd>{formatLocalizedNumber(property.bedrooms, language)}</dd></div>}
             {property.bathrooms && <div><dt><Bath /> {copy.bathrooms}</dt><dd>{formatLocalizedNumber(property.bathrooms, language)}</dd></div>}
           </dl>
-          <Link className="button button-primary detail-cta" href="/#contact-form">{copy.enquire} <ArrowUpRight /></Link>
+          <a className="button button-primary detail-cta" href="#contact-form">{copy.enquire} <ArrowUpRight /></a>
         </aside>
       </div>
       </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
+import { SectionLink } from "@/components/layout/section-link";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useTenantSite } from "@/components/providers/tenant-site-provider";
 import { siteConfig } from "@/config/site";
@@ -83,7 +83,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-column">
           <h3>{copy.footer.explore}</h3>
-          {siteConfig.nav.filter((item) => item.key !== "sell").map((item) => <Link key={item.key} href={item.href}>{copy[item.key]}</Link>)}
+          {siteConfig.nav.filter((item) => item.key !== "sell").map((item) => <SectionLink key={item.key} href={item.href}>{copy[item.key]}</SectionLink>)}
         </div>
         {(phoneNumbers.length > 0 || siteConfig.salesEmail) && (
           <div className="footer-column">

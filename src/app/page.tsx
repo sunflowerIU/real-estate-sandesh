@@ -7,11 +7,15 @@ import { UnitGuide } from "@/components/sections/unit-guide";
 import { ContactSection } from "@/components/sections/contact-section";
 import { getProperties, getPublicWebsite } from "@/lib/properties";
 
+async function PropertyListings() {
+  const properties = await getProperties();
+  if (!properties) notFound();
+  return <PropertyExplorer properties={properties} />;
+}
+
 export default async function HomePage() {
   const website = await getPublicWebsite();
   if (!website) notFound();
-  const properties = await getProperties();
-  if (!properties) notFound();
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -26,7 +30,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <Hero />
       <Suspense fallback={<LoadingIndicator id="properties" variant="section" />}>
-        <PropertyExplorer properties={properties} />
+        <PropertyListings />
       </Suspense>
       <UnitGuide />
       <ContactSection />

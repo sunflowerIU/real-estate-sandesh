@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PropertyDetail } from "@/components/properties/property-detail";
+import { ContactSection } from "@/components/sections/contact-section";
 import { getPropertyBySlug } from "@/lib/properties";
 
 export async function generateMetadata({
@@ -50,12 +51,15 @@ export default async function PropertyPage({
   };
 
   return (
-    <article className="detail-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingData) }}
-      />
-      <PropertyDetail property={property} />
-    </article>
+    <>
+      <article className="detail-page">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(listingData) }}
+        />
+        <PropertyDetail property={property} />
+      </article>
+      <ContactSection property={{ title: property.title, code: property.code ?? null, slug: property.slug }} />
+    </>
   );
 }

@@ -4,7 +4,6 @@ import { DM_Sans, Lora, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
-import { EntryDoor } from "@/components/motion/entry-door";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { TenantSiteProvider } from "@/components/providers/tenant-site-provider";
 import { SellPropertyDialogProvider } from "@/components/sell/sell-property-dialog";
@@ -42,11 +41,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const theme = getTenantTheme(website.primaryColor);
   return (
     <html lang="ne-NP" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${nepaliSans.variable} ${nepaliSerif.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("gharjagga-entry-door-seen-v4")==="true"||matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("entry-door-seen")}}catch(e){}` }} />
-      </head>
       <body suppressHydrationWarning style={theme?.style}>
-        <EntryDoor />
         <TenantSiteProvider website={website}>
           <LanguageProvider>
             <SellPropertyDialogProvider>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   ArrowUpRight,
   BadgePlus,
@@ -11,6 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
+import { SectionLink } from "@/components/layout/section-link";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { useLanguage } from "@/components/providers/language-provider";
 import { SellPropertyDialogTrigger } from "@/components/sell/sell-property-dialog";
@@ -68,9 +68,9 @@ export function SiteHeader() {
                 {copy[item.key]}
               </SellPropertyDialogTrigger>
             ) : (
-              <Link key={item.key} href={item.href}>
+              <SectionLink key={item.key} href={item.href}>
                 {copy[item.key]}
-              </Link>
+              </SectionLink>
             ),
           )}
           <LanguageSwitcher className="desktop-language-switcher" />
@@ -109,7 +109,7 @@ export function SiteHeader() {
                   <SheetClose
                     key={item.key}
                     render={
-                      <Link className="mobile-nav-link" href={item.href} />
+                      <SectionLink className="mobile-nav-link" href={item.href} />
                     }
                   >
                     <span className="mobile-nav-icon">
