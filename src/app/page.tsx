@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { LoadingIndicator } from "@/components/layout/loading-indicator";
 import { PropertyExplorer } from "@/components/properties/property-explorer";
 import { Hero } from "@/components/sections/hero";
 import { UnitGuide } from "@/components/sections/unit-guide";
@@ -24,7 +25,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <Hero />
-      <Suspense fallback={<div className="property-loading" id="properties">सम्पत्ति लोड हुँदैछ…</div>}>
+      <Suspense fallback={<LoadingIndicator id="properties" variant="section" />}>
         <PropertyExplorer properties={properties} />
       </Suspense>
       <UnitGuide />

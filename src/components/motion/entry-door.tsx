@@ -24,15 +24,29 @@ export function EntryDoor() {
     previousOverflow.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const openingTimer = window.setTimeout(() => setPhase("opening"), 800);
-    const safetyTimer = window.setTimeout(() => setPhase("revealing"), 6500);
-
     return () => {
-      window.clearTimeout(openingTimer);
-      window.clearTimeout(safetyTimer);
       document.body.style.overflow = previousOverflow.current;
     };
   }, []);
+
+  useEffect(() => {
+    const openDoor = () => setPhase("opening");
+
+    if (document.readyState === "complete") {
+      openDoor();
+    } else {
+      window.addEventListener("load", openDoor, { once: true });
+    }
+
+    return () => window.removeEventListener("load", openDoor);
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "opening") return;
+
+    const safetyTimer = window.setTimeout(() => setPhase("revealing"), 1200);
+    return () => window.clearTimeout(safetyTimer);
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== "revealing") return;
@@ -42,7 +56,7 @@ export function EntryDoor() {
       document.documentElement.classList.add("entry-door-seen");
       document.body.style.overflow = previousOverflow.current;
       setVisible(false);
-    }, 850);
+    }, 300);
 
     return () => window.clearTimeout(revealTimer);
   }, [phase]);

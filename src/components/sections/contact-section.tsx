@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUpRight, MessageSquareText } from "lucide-react";
 import { useSiteCopy } from "@/components/providers/language-provider";
 
@@ -12,6 +12,31 @@ export function ContactSection() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let frame = 0;
+    let nextFrame = 0;
+
+    function scrollToContact() {
+      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(nextFrame);
+      if (window.location.hash !== "#contact" && window.location.hash !== "#contact-form") return;
+
+      frame = window.requestAnimationFrame(() => {
+        nextFrame = window.requestAnimationFrame(() => {
+          document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+        });
+      });
+    }
+
+    scrollToContact();
+    window.addEventListener("hashchange", scrollToContact);
+    return () => {
+      window.removeEventListener("hashchange", scrollToContact);
+      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(nextFrame);
+    };
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +65,7 @@ export function ContactSection() {
           <h2 id="contact-title">{copy.title}</h2>
           <p>{copy.copy}</p>
         </div>
-        <form className="contact-card" onSubmit={(event) => void submit(event)}>
+        <form className="contact-card" id="contact-form" onSubmit={(event) => void submit(event)}>
           <div className="contact-card-top"><span>{copy.eyebrow}</span><ArrowUpRight aria-hidden="true" /></div>
           <div className="contact-fields">
             <label>{copy.name}<input type="text" placeholder={copy.namePlaceholder} autoComplete="name" maxLength={150} required value={name} onChange={(event) => setName(event.target.value)} /></label>
@@ -49,7 +74,11 @@ export function ContactSection() {
             <label className="contact-message">{copy.message}<textarea placeholder={copy.messagePlaceholder} rows={4} maxLength={5000} required value={message} onChange={(event) => setMessage(event.target.value)} /></label>
           </div>
           <p className="contact-soon">{copy.contactHint}</p>
-          <button className="button button-primary contact-submit" type="submit" disabled={status === "sending"}>{status === "sending" ? copy.sending : copy.send} <ArrowUpRight aria-hidden="true" /></button>
+          <button className="button button-primary contact-submit" type="submit" disabled={status === "sending"}>
+            {status === "sending" && <span className="loading-spinner loading-spinner-inline" aria-hidden="true" />}
+            {status === "sending" ? copy.sending : copy.send}
+            {status !== "sending" && <ArrowUpRight aria-hidden="true" />}
+          </button>
           {error && <p className="contact-feedback" role="alert">{error}</p>}
           {status === "sent" && <p className="contact-feedback" role="status">{copy.success}</p>}
         </form>

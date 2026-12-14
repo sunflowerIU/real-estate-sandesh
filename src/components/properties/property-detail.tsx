@@ -5,8 +5,6 @@ import { ArrowLeft, ArrowUpRight, Bath, BedDouble, Check, Compass, MapPin, Ruler
 import { Badge } from "@/components/ui/badge";
 import { PropertyMediaCarousel } from "@/components/properties/property-media-carousel";
 import { useLanguage, useSiteCopy } from "@/components/providers/language-provider";
-import { SellPropertyDialogTrigger } from "@/components/sell/sell-property-dialog";
-import { siteConfig } from "@/config/site";
 import { formatLocalizedNumber, formatPropertyPrice } from "@/lib/format";
 import { getLocalizedProperty, localizeArea, localizePlace, localizeTerm } from "@/lib/property-localization";
 import { propertyTypeLabel } from "@/types/property";
@@ -52,9 +50,7 @@ export function PropertyDetail({ property }: { property: Property }) {
             {property.bedrooms && <div><dt><BedDouble /> {copy.bedrooms}</dt><dd>{formatLocalizedNumber(property.bedrooms, language)}</dd></div>}
             {property.bathrooms && <div><dt><Bath /> {copy.bathrooms}</dt><dd>{formatLocalizedNumber(property.bathrooms, language)}</dd></div>}
           </dl>
-          {siteConfig.salesEmail
-            ? <SellPropertyDialogTrigger className="button button-primary detail-cta">{copy.enquire} <ArrowUpRight /></SellPropertyDialogTrigger>
-            : <Link className="button button-primary detail-cta" href="/#contact">{copy.enquire} <ArrowUpRight /></Link>}
+          <Link className="button button-primary detail-cta" href="/#contact-form">{copy.enquire} <ArrowUpRight /></Link>
         </aside>
       </div>
       </div>

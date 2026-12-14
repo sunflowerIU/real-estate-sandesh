@@ -1,6 +1,7 @@
 export const siteCopy = {
   ne: {
     brandTagline: "घरबाट जग्गासम्म",
+    loading: "लोड हुँदैछ…",
     skipLink: "मुख्य सामग्रीमा जानुहोस्",
     hero: {
       eyebrow: "घर-जग्गा",
@@ -129,7 +130,7 @@ export const siteCopy = {
     contact: { eyebrow: "सम्पर्कमा रहौँ", title: "कुरा गरौँ।", copy: "घर-जग्गाबारे प्रश्न छ? हामीलाई सन्देश पठाउनुहोस्।", name: "तपाईंको नाम", email: "इमेल ठेगाना", phone: "फोन नम्बर", message: "तपाईंको सन्देश", namePlaceholder: "आफ्नो नाम", emailPlaceholder: "name@example.com", phonePlaceholder: "98XXXXXXXX", messagePlaceholder: "तपाईंलाई के सहयोग चाहिन्छ?", send: "सन्देश पठाउनुहोस्", sending: "पठाउँदै…", contactHint: "इमेल वा फोनमध्ये कम्तीमा एउटा दिनुहोस्।", contactRequired: "इमेल वा फोन नम्बर दिनुहोस्।", success: "सन्देश प्राप्त भयो। हामी चाँडै सम्पर्क गर्नेछौँ।", failure: "सन्देश पठाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।" },
   },
   en: {
-    brandTagline: "From homes to land", skipLink: "Skip to content",
+    brandTagline: "From homes to land", skipLink: "Skip to content", loading: "Loading…",
     hero: { eyebrow: "Real estate", titleLead: "Find a place", titleEmphasis: "that feels like yours.", copy: "Browse published properties and find a place that fits your plans.", browse: "Browse properties", sell: "Sell with us", featured: "Featured in Baluwatar", area: "6 aana 2 paisa", verified: "Documents verified", areasLabel: "Areas with available properties", imageAlt: "Modern home overlooking Kathmandu Valley at sunrise" },
     trust: { label: "Why use GharJagga", items: [["Verified details", "Reviewed for clarity"], ["Kathmandu measurements", "Ropani, aana, paisa and daam"], ["Road and facing", "Details that influence value"], ["Human support", "Helpful guidance before every visit"]] },
     explorer: {

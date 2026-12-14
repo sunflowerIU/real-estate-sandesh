@@ -24,7 +24,13 @@ function PropertyCardComponent({ property }: PropertyCardProps) {
   const imageSrc = imageFailed ? PROPERTY_PLACEHOLDER_SRC : property.image;
   return (
     <article className="property-card">
-      <Link className="property-card-link" href={`/properties/${property.slug}`} aria-label={`${localized.title} ${copy.view}`}>
+      <Link
+        className="property-card-link"
+        href={`/properties/${property.slug}`}
+        aria-label={`${localized.title} ${copy.view}`}
+        scroll={false}
+        onNavigate={() => window.scrollTo(0, 0)}
+      >
         <div className="property-media">
           <Image
             src={imageSrc}
