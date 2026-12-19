@@ -21,6 +21,7 @@ export type PublicWebsite = {
 type PublicImage = { url: string; position: number; isCover: boolean };
 type PublicProperty = {
   id: string;
+  slug: string;
   code: string | null;
   title: string;
   propertyType: string;
@@ -46,7 +47,7 @@ const apiBase = (process.env.BACKEND_URL || "http://127.0.0.1:3030").replace(
   /\/$/,
   "",
 );
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const propertyIdentifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const units: Record<string, string> = {
   ROPANI: "ropani",
   AANA: "aana",
@@ -134,7 +135,7 @@ function mapProperty(item: PublicProperty): Property {
   return {
     id: item.id,
     code: item.code,
-    slug: item.id,
+    slug: item.slug,
     type,
     title: item.title,
     excerpt:
@@ -211,7 +212,7 @@ export async function getProperties(): Promise<Property[] | null> {
 export async function getPropertyBySlug(
   slug: string,
 ): Promise<Property | undefined> {
-  if (!uuid.test(slug)) return undefined;
+  if (!propertyIdentifier.test(slug)) return undefined;
   const item = await api<PublicProperty>(
     `/properties/${slug}`,
     await tenantQuery(),

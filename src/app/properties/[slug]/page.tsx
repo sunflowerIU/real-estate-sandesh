@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { PropertyDetail } from "@/components/properties/property-detail";
 import { ContactSection } from "@/components/sections/contact-section";
 import { getPropertyBySlug } from "@/lib/properties";
@@ -35,6 +35,7 @@ export default async function PropertyPage({
   const { slug } = await params;
   const property = await getPropertyBySlug(slug);
   if (!property) notFound();
+  if (slug !== property.slug) permanentRedirect(`/properties/${property.slug}`);
   const listingData = {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
